@@ -156,13 +156,13 @@ class MainActivity : Activity() {
     private fun onConnected(s: Socket, host: Boolean) {
         writer = PrintWriter(BufferedWriter(OutputStreamWriter(s.getOutputStream())), true)
         runOnUiThread {
-            game = FightView(this, host) { message ->
+            game = FightView(this, host, { message ->
                 // Socket writes must never run on Android's UI thread.
                 thread(name = "game-send") {
                     try { synchronized(this@MainActivity) { writer?.println(message) } }
                     catch (_: Exception) { runOnUiThread { status.text = "ارتباط بازی قطع شد؛ دوباره متصل شوید." } }
                 }
-            }
+            }) { finish() }
             setContentView(game)
         }
         thread {
