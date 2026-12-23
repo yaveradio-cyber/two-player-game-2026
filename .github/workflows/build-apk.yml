@@ -1,4 +1,4 @@
- # Build triggered for improved combat feedback
+ # Build trigger for synchronized two-player portraits
 name: Build Android APK
 
 on:
