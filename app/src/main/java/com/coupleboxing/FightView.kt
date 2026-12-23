@@ -10,7 +10,7 @@ import android.view.animation.DecelerateInterpolator
 import kotlin.math.max
 class FightView(context:Context, private val host:Boolean, private val send:(String)->Unit):View(context){
  private val p=Paint(Paint.ANTI_ALIAS_FLAG)
- private val redFace by lazy{face("$man")}; private val blueFace by lazy{face("$woman")}
+ private val redFace by lazy{face("MAN_B64")}; private val blueFace by lazy{face("WOMAN_B64")}
  private var myHp=100; private var enemyHp=100; private var defending=false; private var enemyDefending=false
  private var myPunch=0f; private var enemyPunch=0f; private var myHurt=0f; private var enemyHurt=0f
  private var impact=0f; private var impactText=""; private var impactColor=Color.WHITE
