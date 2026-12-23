@@ -39,8 +39,11 @@ class MainActivity : Activity() {
 
     private fun requestNeededPermissions() {
         val p = mutableListOf<String>()
-        if (Build.VERSION.SDK_INT >= 33) p += Manifest.permission.NEARBY_WIFI_DEVICES
-        if (Build.VERSION.SDK_INT >= 23) p += Manifest.permission.ACCESS_FINE_LOCATION
+        if (Build.VERSION.SDK_INT >= 33) {
+            p += Manifest.permission.NEARBY_WIFI_DEVICES
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            p += Manifest.permission.ACCESS_FINE_LOCATION
+        }
         val missing = p.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 7)
     }
