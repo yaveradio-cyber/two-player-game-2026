@@ -1,4 +1,4 @@
- # Build trigger for synchronized two-player portraits
+ # Build trigger for embedded fighter portraits
 name: Build Android APK
 
 on:
