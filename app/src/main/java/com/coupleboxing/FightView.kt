@@ -1,4 +1,5 @@
 package com.coupleboxing
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.*
@@ -7,74 +8,122 @@ import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import kotlin.math.max
-class FightView(context:Context, private val host:Boolean, private val send:(String)->Unit):View(context){
+import kotlin.math.*
+
+class FightView(context: Context, private val host: Boolean, private val send: (String)->Unit, private val exitGame: ()->Unit): View(context) {
  private val p=Paint(Paint.ANTI_ALIAS_FLAG)
- private val redFace by lazy{face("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")}; private val blueFace by lazy{face("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA8LDA0MCg8NDA0REA8SFyYZFxUVFy8iJBwmODE7OjcxNjU9RVhLPUFUQjU2TWlOVFteY2RjPEpsdGxgc1hhY1//2wBDARARERcUFy0ZGS1fPzY/X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX1//wAARCABwAGUDASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAAECAwQFBgf/xAAtEAACAgECBAQFBQEAAAAAAAABAgARAwQhBRIxQRNRYXEGIjIzgRRCUmKRof/EABgBAAMBAQAAAAAAAAAAAAAAAAABAgME/8QAHBEBAQEBAQEBAQEAAAAAAAAAAAERAhIhMRNB/9oADAMBAAIRAxEAPwDpokWEzUIQhAlbPqRicAxyatDKnEB84MgTrHE2tcZ0PeKMyeczIc1d5WF6avip5xRkXzmOdQoNc0bk1+PD9zJy+8Q9NwMvnFsecwhxPBX3h+ZIuuQ9MgNww/TZsecJlDVMeh/7CGD0vwhFkrEIQgGdxHaiZRXUIDV2ZNxRzkcINlHWZubImnTmoeglRn1+rr6vGg3NGUtRrQfqyqgPRRuTMfV61nJIImfkz0Ku3MPpzlp6viv7MLnbqamc+rYnZmN9ZUZ66CzH4/nuxt6QViQ5j2YxjZnH7j/sPCMRkYD5lIHnUYT4+J6nGvKuVgPeEqFfKECx67CEJChGuaEW5FkOxgGJrc6iyCPqM5TWa9s+QizygzS+IcpxUiMBzE2O85vm3F9JUTZ9Tu3Q+kgJuz3jmbtIzvGCqCWqWAa2Gw7yHH9RMkMAlxsXsJt5GOXI4sEn8yuG/wAEczjm5rq4GsBcD7urKf6d4SFX26iEA9WiRbkGozpp8bZMhpVkGfkdUUsxoTD4hxjT4gVLln7Y8fX8ntMjjHGnzkrhsev8ZzuXKRsXYsfKPNJa1+T9TnLAcv5uZ+RGUixsItXuXaLzt/IkeolQGE2tiCx5pv2gRoWMgGox92IgW+o3jlxte28QNawtiQMd5c8F+X6TIcmI9ehhpoeYjoYQK0YRk9iJAFmcfxfWPrGyvz8unxHlH9m8hOi4tqPA0OVgaYih7mcLxLMEXFp0b7S7+56mZqUs2UmwOgldUN23eLZ39Yva5ZDbtHFdqHUdYg2USQbMSO8AirbaTYsRbtcYBZqaWiwlmFSbVc87S6fQl/qX8zRx8ORRuP8Ak0dNpwqiWfDFTG9VvzxGSdGgGyiUtVoQynlFTfbHfSRPjvaKdVXnXJZNIVaqhOiyacc3SEv2j+Ua3xCxTQc9WqupPtc8+1eTxMzEdzc9F4+AeE57GwUmeasd7M0jAo6R/pIwbGwi9DKI67IHaSnptIAaHrLmHFa35RU59P0uA5cn02J0mh0wUD5alfhuk5UFj3m1jQKKEx6ut+OchyLQqKVjgDCQtGVjGQmSmJY7wNXbFvCWKEIYNXddg/UaPNh/mpE8t1GB8LthcUyGjPWjvPPfiwKvGHCgC0BNec6J+uNiK3KvQmLW1naIhA7n2qGZugHeUR+FGzZAqidRw7h4CDxPepFwTh/h4BkdfnbfebbPjwJbmhMe+v8AI345z7TseIKABJ1Wpk5+LKgrEjH1IlQ/EDIabD+SZElrTY6WIRMXBx/T5KD/ACGamLUYsq3jyKw9DCzBKeRImEn2IkbCJRoJhFAhAP/Z")}
- private var myHp=100; private var enemyHp=100; private var defending=false; private var enemyDefending=false
- private var myPunch=0f; private var enemyPunch=0f; private var myHurt=0f; private var enemyHurt=0f
- private var impact=0f; private var impactText=""; private var impactColor=Color.WHITE
- private var specialReady=true; private var specialAt=0L; private var roundOver=false
- private fun face(s:String):Bitmap{val b=Base64.decode(s,Base64.DEFAULT);return BitmapFactory.decodeByteArray(b,0,b.size)}
- private fun anim(block:(Float)->Unit){ValueAnimator.ofFloat(1f,0f).apply{duration=340;interpolator=DecelerateInterpolator();addUpdateListener{block(it.animatedValue as Float);invalidate()};start()}}
- private fun effect(t:String,color:Int){impactText=t;impactColor=color;anim{impact=it}}
- private fun attack(d:Int,special:Boolean){
-  anim{myPunch=it};if(!enemyDefending){enemyHp=max(0,enemyHp-d);anim{enemyHurt=it}}
-  effect(if(special)"ضربه ویژه!" else "مشت!",if(special)0xffffc247.toInt() else Color.WHITE)
-  send("ATTACK|"+d+"|"+(if(special)1 else 0));if(enemyHp==0)roundOver=true
-  performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+ private val redFace by lazy { decode(MALE) }; private val blueFace by lazy { decode(FEMALE) }
+ private var redHp=100; private var blueHp=100
+ private var redX=.30f; private var redY=.52f; private var blueX=.70f; private var blueY=.52f
+ private var redCrouch=false; private var blueCrouch=false
+ private var redGuard=false; private var blueGuard=false
+ private var redPunch=0f; private var bluePunch=0f; private var hitFlash=0f
+ private var specialReady=true; private var roundOver=false; private var peerLeft=false
+ private var joyX=0f; private var joyY=0f; private var joyActive=false; private var lastMove=0L
+ private var crouch=false; private var defend=false
+ private var impactText=""; private var impactColor=Color.WHITE
+ private val localRed get()=host
+ private fun decode(s:String):Bitmap { val b=Base64.decode(s,Base64.DEFAULT); return BitmapFactory.decodeByteArray(b,0,b.size) }
+ private fun animate(block:(Float)->Unit) { ValueAnimator.ofFloat(1f,0f).apply { duration=320; interpolator=DecelerateInterpolator(); addUpdateListener { block(it.animatedValue as Float); invalidate() }; start() } }
+ private fun say(t:String,color:Int=Color.WHITE) { impactText=t; impactColor=color; animate { hitFlash=it } }
+ private fun clamp(v:Float,a:Float,b:Float)=v.coerceIn(a,b)
+ private fun localX()=if(localRed)redX else blueX
+ private fun localY()=if(localRed)redY else blueY
+ private fun setLocal(x:Float,y:Float) { if(localRed){redX=x;redY=y}else{blueX=x;blueY=y} }
+ private fun remoteX()=if(localRed)blueX else redX
+ private fun remoteY()=if(localRed)blueY else redY
+ private fun sendMove() { val now=SystemClock.elapsedRealtime(); if(now-lastMove>35){lastMove=now;send("MOVE|"+localX()+"|"+localY()+"|"+(if(crouch)1 else 0))} }
+ private fun attack(d:Int,sp:Boolean=false) {
+  if(roundOver)return
+  if(localRed)animate{redPunch=it}else animate{bluePunch=it}
+  val blocked=if(localRed)blueGuard else redGuard
+  if(!blocked){if(localRed)blueHp=max(0,blueHp-d) else redHp=max(0,redHp-d);say(if(sp)"ضربه ویژه!" else "ضربه!",if(sp)0xffffd15b.toInt() else Color.WHITE)}
+  else say("دفاع موفق!",0xff66eaff.toInt())
+  send("ATTACK|$d|"+(if(sp)1 else 0))
+  if(redHp==0||blueHp==0){roundOver=true;send("ROUND_END")}
+  performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);invalidate()
  }
- fun receive(line:String){
-  val a=line.trim().split("|")
+ fun receive(line:String) {
+  val a=line.split("|")
   when(a[0]){
-   "ATTACK"->{val d=a.getOrNull(1)?.toIntOrNull()?.coerceIn(1,30)?:8;val sp=a.getOrNull(2)=="1";anim{enemyPunch=it}
-    if(defending)effect("دفاع کردی!",Color.CYAN)else{myHp=max(0,myHp-d);anim{myHurt=it};effect(if(sp)"ضربه ویژه خوردی!" else "ضربه خوردی!",0xffff625c.toInt())}
-    if(myHp==0)roundOver=true}
-   "HIT","SPECIAL"->{val d=a.getOrNull(1)?.toIntOrNull()?.coerceIn(1,30)?:8;anim{enemyPunch=it};if(!defending){myHp=max(0,myHp-d);anim{myHurt=it};effect("ضربه خوردی!",0xffff625c.toInt())};if(myHp==0)roundOver=true}
-   "DEFEND_ON"->enemyDefending=true
-   "DEFEND_OFF"->enemyDefending=false
-   "RESET"->reset(false)
+   "MOVE"->{val x=a.getOrNull(1)?.toFloatOrNull();val y=a.getOrNull(2)?.toFloatOrNull();if(x!=null&&y!=null){if(localRed){blueX=clamp(x,.12f,.88f);blueY=clamp(y,.34f,.68f);blueCrouch=a.getOrNull(3)=="1"}else{redX=clamp(x,.12f,.88f);redY=clamp(y,.34f,.68f);redCrouch=a.getOrNull(3)=="1"}}}
+   "ATTACK"->{val d=a.getOrNull(1)?.toIntOrNull()?.coerceIn(1,30)?:8;val sp=a.getOrNull(2)=="1";val blocked=if(localRed)redGuard else blueGuard
+    if(localRed)animate{bluePunch=it}else animate{redPunch=it}
+    if(!blocked){if(localRed)redHp=max(0,redHp-d) else blueHp=max(0,blueHp-d);say(if(sp)"ضربه ویژه خوردی!" else "ضربه خوردی!",0xffff625c.toInt())}else say("دفاع کردی!",0xff66eaff.toInt())
+    if(redHp==0||blueHp==0)roundOver=true}
+   "DEFEND_ON"->{if(localRed)blueGuard=true else redGuard=true}
+   "DEFEND_OFF"->{if(localRed)blueGuard=false else redGuard=false}
+   "CROUCH"->{if(localRed)blueCrouch=a.getOrNull(1)=="1" else redCrouch=a.getOrNull(1)=="1"}
+   "ROUND_END"->{roundOver=true}
+   "RESET"->{reset(false)}
+   "EXIT"->{peerLeft=true;roundOver=true}
   };invalidate()
  }
- private fun reset(notify:Boolean){myHp=100;enemyHp=100;defending=false;enemyDefending=false;myPunch=0f;enemyPunch=0f;myHurt=0f;enemyHurt=0f;impact=0f;specialReady=true;specialAt=0L;roundOver=false;if(notify)send("RESET");invalidate()}
+ private fun reset(notify:Boolean){redHp=100;blueHp=100;redX=.30f;blueX=.70f;redY=.52f;blueY=.52f;redCrouch=false;blueCrouch=false;redGuard=false;blueGuard=false;redPunch=0f;bluePunch=0f;roundOver=false;peerLeft=false;specialReady=true;if(notify)send("RESET");invalidate()}
  override fun onDraw(c:Canvas){
-  super.onDraw(c);val w=width.toFloat();val h=height.toFloat();c.drawColor(0xff080e20.toInt())
-  p.shader=LinearGradient(0f,0f,w,h,0xff1a315b.toInt(),0xff10182d.toInt(),Shader.TileMode.CLAMP);c.drawRoundRect(w*.02f,h*.12f,w*.98f,h*.80f,28f,28f,p);p.shader=null
-  p.color=0xffa92f47.toInt();p.strokeWidth=h*.008f;p.style=Paint.Style.STROKE;for(i in 0..3)c.drawLine(0f,h*(.58f+i*.055f),w,h*(.58f+i*.055f),p);p.style=Paint.Style.FILL
-  p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.typeface=Typeface.create("sans-serif-black",Typeface.BOLD);p.textSize=h*.052f;c.drawText("مشت‌زنی دونفره",w/2,h*.065f,p)
-  val lh=if(host)myHp else enemyHp;val rh=if(host)enemyHp else myHp
-  bar(c,w*.055f,h*.17f,w*.39f,lh,0xffe34b59.toInt(),"قرمز")
-  bar(c,w*.555f,h*.17f,w*.39f,rh,0xff3189f0.toInt(),"آبی")
-  fighter(c,w*.28f,h*.54f,0xffe34b59.toInt(),redFace,if(host)defending else enemyDefending,if(host)myPunch else enemyPunch,if(host)myHurt else enemyHurt,true)
-  fighter(c,w*.72f,h*.54f,0xff3189f0.toInt(),blueFace,if(host)enemyDefending else defending,if(host)enemyPunch else myPunch,if(host)enemyHurt else myHurt,false)
-  p.color=Color.WHITE;p.textSize=h*.029f;c.drawText(if(host)"شما • قرمز" else "حریف • قرمز",w*.28f,h*.755f,p);c.drawText(if(host)"حریف • آبی" else "شما • آبی",w*.72f,h*.755f,p)
-  if(impact>0f){p.color=impactColor;p.textSize=h*(.05f+.012f*impact);p.setShadowLayer(12f,0f,0f,impactColor);c.drawText(impactText,w/2,h*.40f,p);p.clearShadowLayer()}
-  button(c,w*.045f,h*.82f,w*.32f,h*.975f,"👊 مشت",0xffbd3549.toInt())
-  button(c,w*.385f,h*.82f,w*.615f,h*.975f,if(defending)"دفاع فعال" else "🛡 دفاع",0xff286fc3.toInt())
-  button(c,w*.68f,h*.82f,w*.955f,h*.975f,if(specialReady)"⚡ ضربه ویژه" else "در حال شارژ",0xffd17a20.toInt())
-  if(roundOver){p.color=0xee050914.toInt();c.drawRoundRect(w*.2f,h*.32f,w*.8f,h*.62f,24f,24f,p);p.color=Color.WHITE;p.textSize=h*.06f;c.drawText(if(myHp==0)"شما باختید" else "شما برنده شدید",w/2,h*.45f,p);p.textSize=h*.03f;c.drawText("برای شروع دوباره لمس کنید",w/2,h*.54f,p)}
- }
- private fun bar(c:Canvas,x:Float,y:Float,w:Float,hp:Int,color:Int,label:String){p.color=0xff30394c.toInt();c.drawRoundRect(x,y,x+w,y+height*.03f,12f,12f,p);p.color=color;c.drawRoundRect(x,y,x+w*hp/100f,y+height*.03f,12f,12f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.LEFT;p.textSize=height*.022f;c.drawText("$label  $hp%",x,y-height*.012f,p)}
- private fun fighter(c:Canvas,x:Float,y:Float,color:Int,bm:Bitmap,guard:Boolean,punch:Float,hurt:Float,left:Boolean){
-  val dir=if(left)1f else -1f;val px=x-dir*width*.035f*hurt;p.color=color;c.drawRoundRect(px-width*.075f,y-height*.04f,px+width*.075f,y+height*.17f,25f,25f,p)
-  p.color=0xffffd4b8.toInt();c.drawCircle(px,y-height*.17f,width*.075f,p)
-  val r=RectF(px-width*.073f,y-height*.245f,px+width*.073f,y-height*.095f);val path=Path().apply{addOval(r,Path.Direction.CW)};val save=c.save();c.clipPath(path);c.drawBitmap(bm,null,r,p);c.restoreToCount(save)
-  p.color=color;p.strokeWidth=height*.038f;p.strokeCap=Paint.Cap.ROUND;val sx=px+dir*width*.05f;val sy=y-height*.035f
-  val gx=if(guard)px+dir*width*.11f else sx+dir*width*(.07f+.22f*punch);val gy=if(guard)y-height*.21f else sy-height*.05f*punch
-  c.drawLine(sx,sy,gx,gy,p);c.drawCircle(gx,gy,width*.046f,p);val ox=px-dir*width*.055f;val oy=if(guard)y-height*.19f else y+height*.035f
-  c.drawLine(px-dir*width*.035f,sy,ox,oy,p);c.drawCircle(ox,oy,width*.04f,p)
-  if(guard){p.color=0x9933ddff.toInt();p.style=Paint.Style.STROKE;p.strokeWidth=height*.012f;c.drawCircle(px+dir*width*.10f,y-height*.13f,width*.13f,p);p.style=Paint.Style.FILL}
-  if(hurt>0f){p.color=Color.argb((110*hurt).toInt(),255,255,255);c.drawCircle(px,y-height*.1f,width*.12f*hurt,p)}
- }
- private fun button(c:Canvas,l:Float,t:Float,r:Float,b:Float,s:String,color:Int){p.color=color;c.drawRoundRect(l,t,r,b,22f,22f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.textSize=height*.036f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText(s,(l+r)/2,(t+b)/2+height*.012f,p)}
- override fun onTouchEvent(e:MotionEvent):Boolean{
-  if(e.action==MotionEvent.ACTION_DOWN&&roundOver){reset(true);return true}
-  if(e.action==MotionEvent.ACTION_DOWN&&e.y>=height*.80f&&!roundOver)when{
-   e.x<width*.35f->attack(8,false)
-   e.x<width*.65f->{if(!defending){defending=true;send("DEFEND_ON");invalidate()}}
-   else->{val now=SystemClock.elapsedRealtime();if(specialReady&&now-specialAt>=4000L){attack(18,true);specialReady=false;specialAt=now;postDelayed({specialReady=true;invalidate()},4000L)}}
+  super.onDraw(c);val w=width.toFloat();val h=height.toFloat();c.drawColor(0xff081020.toInt())
+  p.shader=LinearGradient(0f,0f,w,h,0xff263c63.toInt(),0xff10192c.toInt(),Shader.TileMode.CLAMP);c.drawRoundRect(w*.025f,h*.09f,w*.975f,h*.76f,32f,32f,p);p.shader=null
+  p.color=0xff405477.toInt();p.strokeWidth=3f;p.style=Paint.Style.STROKE
+  for(i in 0..4)c.drawOval(w*(.12f+i*.12f),h*(.27f+i*.025f),w*(.88f-i*.12f),h*(.65f-i*.025f),p)
+  p.style=Paint.Style.FILL;p.color=0xffa93c4d.toInt();c.drawRect(w*.08f,h*.24f,w*.92f,h*.255f,p)
+  p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.typeface=Typeface.create("sans-serif-black",Typeface.BOLD);p.textSize=h*.045f;c.drawText("مشت‌زنی دونفره",w/2,h*.06f,p)
+  bar(c,w*.06f,h*.15f,w*.34f,redHp,0xffe34b59.toInt(),"قرمز • شما")
+  bar(c,w*.60f,h*.15f,w*.34f,blueHp,0xff3189f0.toInt(),"آبی • پریسا")
+  val scale=w*.20f
+  fighter(c,w*redX,h*redY,0xffe34b59.toInt(),redFace,redGuard,redPunch,redCrouch,true,scale)
+  fighter(c,w*blueX,h*blueY,0xff3189f0.toInt(),blueFace,blueGuard,bluePunch,blueCrouch,false,scale)
+  // Controls: thumb joystick on the left, action pads on the right.
+  val cx=w*.17f;val cy=h*.875f;val rr=min(w*.105f,h*.105f)
+  p.color=0x664c6385;p.style=Paint.Style.FILL;c.drawCircle(cx,cy,rr,p);p.color=0xffa8bfdc.toInt();p.style=Paint.Style.STROKE;p.strokeWidth=4f;c.drawCircle(cx,cy,rr,p);p.style=Paint.Style.FILL
+  p.color=0xffdce9ff.toInt();c.drawCircle(cx+joyX*rr*.62f,cy+joyY*rr*.62f,rr*.34f,p)
+  button(c,w*.36f,h*.81f,w*.48f,h*.94f,"نشستن",0xff586b8c.toInt())
+  button(c,w*.50f,h*.81f,w*.64f,h*.94f,if(defend)"دفاع ✓" else "دفاع",0xff2877c7.toInt())
+  button(c,w*.68f,h*.81f,w*.82f,h*.94f,"مشت",0xffbb354b.toInt())
+  button(c,w*.84f,h*.81f,w*.98f,h*.94f,if(specialReady)"ویژه" else "شارژ",0xffd17a20.toInt())
+  p.color=0xffdce6f7.toInt();p.textSize=h*.021f;p.textAlign=Paint.Align.CENTER;c.drawText("جوی‌استیک: چپ/راست • جلو/عقب",w*.17f,h*.985f,p)
+  if(roundOver){
+   p.color=0xee050914.toInt();c.drawRoundRect(w*.22f,h*.28f,w*.78f,h*.70f,28f,28f,p)
+   p.color=Color.WHITE;p.textSize=h*.052f;c.drawText(if(peerLeft)"حریف از بازی خارج شد" else if(redHp==0)"پریسا برنده شد!" else "شما برنده شدید!",w/2,h*.39f,p)
+   p.textSize=h*.03f;c.drawText(if(peerLeft)"برای خروج لمس کنید" else "این راند تمام شد",w/2,h*.47f,p)
+   button(c,w*.29f,h*.53f,w*.71f,h*.62f,if(peerLeft)"خروج" else "بازی جدید",0xff247d56.toInt())
   }
-  if((e.action==MotionEvent.ACTION_UP||e.action==MotionEvent.ACTION_CANCEL)&&defending){defending=false;send("DEFEND_OFF");invalidate()}
-  return true
  }
+ private fun bar(c:Canvas,x:Float,y:Float,w:Float,hp:Int,color:Int,label:String){p.color=0xff30394c.toInt();c.drawRoundRect(x,y,x+w,y+height*.027f,12f,12f,p);p.color=color;c.drawRoundRect(x,y,x+w*hp/100f,y+height*.027f,12f,12f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.LEFT;p.textSize=height*.022f;c.drawText("$label  $hp%",x,y-height*.012f,p)}
+ private fun fighter(c:Canvas,x:Float,y:Float,color:Int,face:Bitmap,guard:Boolean,punch:Float,duck:Boolean,facesRight:Boolean,scale:Float){
+  val k=if(duck).76f else 1f;val dir=if(facesRight)1f else -1f;val bodyW=scale*.30f;val head=scale*.17f
+  p.color=0x55000000;c.drawOval(x-bodyW*.8f,y+scale*.30f,x+bodyW*.8f,y+scale*.38f,p)
+  p.color=color
+  val torso=RectF(x-bodyW*.52f,y-scale*.05f*k,x+bodyW*.52f,y+scale*.24f*k);c.drawRoundRect(torso,bodyW*.35f,bodyW*.35f,p)
+  p.color=0xffffd7bd.toInt();c.drawCircle(x,y-scale*.18f*k,head,p)
+  val faceRect=RectF(x-head*.88f,y-scale*.18f*k-head*.88f,x+head*.88f,y-scale*.18f*k+head*.88f)
+  val save=c.save();val clip=Path().apply{addOval(faceRect,Path.Direction.CW)};c.clipPath(clip);c.drawBitmap(face,null,faceRect,p);c.restoreToCount(save)
+  p.color=color;p.strokeWidth=scale*.095f;p.strokeCap=Paint.Cap.ROUND
+  val shoulderY=y+scale*.015f*k;val shoulderX=x+dir*bodyW*.42f
+  val fistX=if(guard)x+dir*scale*.38f else x+dir*(scale*.24f+scale*.48f*punch)
+  val fistY=if(guard)y-scale*.19f*k else shoulderY-scale*.02f*punch
+  c.drawLine(shoulderX,shoulderY,fistX,fistY,p);p.color=0xffffd7bd.toInt();c.drawCircle(fistX,fistY,scale*.075f,p)
+  p.color=color;c.drawLine(x-dir*bodyW*.42f,shoulderY,x-dir*scale*.30f,y+scale*.16f*k,p);c.drawLine(x-bodyW*.24f,y+scale*.22f*k,x-dir*scale*.25f,y+scale*.34f*k,p);c.drawLine(x+bodyW*.24f,y+scale*.22f*k,x+dir*scale*.22f,y+scale*.34f*k,p)
+  p.color=0xff1a2437.toInt();p.strokeWidth=scale*.07f;c.drawLine(x-dir*scale*.25f,y+scale*.34f*k,x-dir*scale*.34f,y+scale*.36f*k,p);c.drawLine(x+dir*scale*.22f,y+scale*.34f*k,x+dir*scale*.32f,y+scale*.36f*k,p)
+  if(guard){p.color=0x9933ddff.toInt();p.style=Paint.Style.STROKE;p.strokeWidth=scale*.025f;c.drawCircle(x+dir*scale*.24f,y-scale*.05f,scale*.30f,p);p.style=Paint.Style.FILL}
+ }
+ private fun button(c:Canvas,l:Float,t:Float,r:Float,b:Float,s:String,color:Int){p.color=color;c.drawRoundRect(l,t,r,b,18f,18f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.textSize=height*.027f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText(s,(l+r)/2,(t+b)/2+height*.009f,p)}
+ override fun onTouchEvent(e:MotionEvent):Boolean{
+  val w=width.toFloat();val h=height.toFloat();val cx=w*.17f;val cy=h*.875f;val rr=min(w*.105f,h*.105f)
+  if(roundOver&&e.action==MotionEvent.ACTION_DOWN){if(e.x>w*.25f&&e.x<w*.75f&&e.y>h*.50f&&e.y<h*.66f){if(peerLeft)exitGame() else reset(true)};return true}
+  if(roundOver)return true
+  when(e.action){
+   MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{
+    if(e.x<w*.30f&&e.y>h*.73f){joyActive=true;joyX=clamp((e.x-cx)/rr,-1f,1f);joyY=clamp((e.y-cy)/rr,-1f,1f);setLocal(clamp(localX()+joyX*.018f,.12f,.88f),clamp(localY()+joyY*.012f,.34f,.68f));sendMove();invalidate()}
+    else if(e.action==MotionEvent.ACTION_DOWN&&e.y>h*.78f){
+     when{e.x in (w*.36f)..(w*.48f)->{crouch=!crouch;send("CROUCH|"+(if(crouch)1 else 0));sendMove();invalidate()}
+      e.x in (w*.50f)..(w*.64f)->{defend=!defend;send(if(defend)"DEFEND_ON" else "DEFEND_OFF");invalidate()}
+      e.x in (w*.68f)..(w*.82f)->attack(8)
+      e.x>=w*.84f&&specialReady->{specialReady=false;attack(18,true);postDelayed({specialReady=true;invalidate()},4000L)}
+     }
+    }
+   }
+   MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->{if(joyActive){joyActive=false;joyX=0f;joyY=0f;sendMove();invalidate()}}
+  };return true
+ }
+ companion object { private const val MALE="$male"; private const val FEMALE="$female" }
 }
