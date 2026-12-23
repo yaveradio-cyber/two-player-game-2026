@@ -67,8 +67,8 @@ class FightView(context: Context, private val host: Boolean, private val send: (
   for(i in 0..4)c.drawOval(w*(.12f+i*.12f),h*(.27f+i*.025f),w*(.88f-i*.12f),h*(.65f-i*.025f),p)
   p.style=Paint.Style.FILL;p.color=0xffa93c4d.toInt();c.drawRect(w*.08f,h*.24f,w*.92f,h*.255f,p)
   p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.typeface=Typeface.create("sans-serif-black",Typeface.BOLD);p.textSize=h*.045f;c.drawText("مشت‌زنی دونفره",w/2,h*.06f,p)
-  bar(c,w*.06f,h*.15f,w*.34f,redHp,0xffe34b59.toInt(),"قرمز • شما")
-  bar(c,w*.60f,h*.15f,w*.34f,blueHp,0xff3189f0.toInt(),"آبی • پریسا")
+  bar(c,w*.06f,h*.15f,w*.34f,redHp,0xffe34b59.toInt(),if(host)"قرمز • شما" else "قرمز • حریف")
+  bar(c,w*.60f,h*.15f,w*.34f,blueHp,0xff3189f0.toInt(),if(host)"آبی • حریف" else "آبی • شما")
   val scale=w*.20f
   fighter(c,w*redX,h*redY,0xffe34b59.toInt(),redFace,redGuard,redPunch,redCrouch,true,scale)
   fighter(c,w*blueX,h*blueY,0xff3189f0.toInt(),blueFace,blueGuard,bluePunch,blueCrouch,false,scale)
@@ -85,7 +85,7 @@ class FightView(context: Context, private val host: Boolean, private val send: (
    p.color=0xee050914.toInt();c.drawRoundRect(w*.22f,h*.28f,w*.78f,h*.70f,28f,28f,p)
    p.color=Color.WHITE;p.textSize=h*.052f;c.drawText(if(peerLeft)"حریف از بازی خارج شد" else if(redHp==0){if(host)"پریسا برنده شد!" else "شما برنده شدید!"} else {if(host)"شما برنده شدید!" else "شما باختید"},w/2,h*.39f,p)
    p.textSize=h*.03f;c.drawText(if(peerLeft)"برای خروج لمس کنید" else "این راند تمام شد",w/2,h*.47f,p)
-   button(c,w*.29f,h*.53f,w*.71f,h*.62f,if(peerLeft)"خروج" else "بازی جدید",0xff247d56.toInt())
+   if(peerLeft) button(c,w*.34f,h*.53f,w*.66f,h*.62f,"بازگشت",0xff247d56.toInt()) else { button(c,w*.27f,h*.53f,w*.55f,h*.62f,"بازی جدید",0xff247d56.toInt()); button(c,w*.58f,h*.53f,w*.73f,h*.62f,"خروج",0xff8e3545.toInt()) }
   }
  }
  private fun bar(c:Canvas,x:Float,y:Float,w:Float,hp:Int,color:Int,label:String){p.color=0xff30394c.toInt();c.drawRoundRect(x,y,x+w,y+height*.027f,12f,12f,p);p.color=color;c.drawRoundRect(x,y,x+w*hp/100f,y+height*.027f,12f,12f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.LEFT;p.textSize=height*.022f;c.drawText("$label  $hp%",x,y-height*.012f,p)}
@@ -109,7 +109,7 @@ class FightView(context: Context, private val host: Boolean, private val send: (
  private fun button(c:Canvas,l:Float,t:Float,r:Float,b:Float,s:String,color:Int){p.color=color;c.drawRoundRect(l,t,r,b,18f,18f,p);p.color=Color.WHITE;p.textAlign=Paint.Align.CENTER;p.textSize=height*.027f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText(s,(l+r)/2,(t+b)/2+height*.009f,p)}
  override fun onTouchEvent(e:MotionEvent):Boolean{
   val w=width.toFloat();val h=height.toFloat();val cx=w*.17f;val cy=h*.875f;val rr=min(w*.105f,h*.105f)
-  if(roundOver&&e.action==MotionEvent.ACTION_DOWN){if(e.x>w*.25f&&e.x<w*.75f&&e.y>h*.50f&&e.y<h*.66f){if(peerLeft)exitGame() else reset(true)};return true}
+  if(roundOver&&e.action==MotionEvent.ACTION_DOWN){if(e.y>h*.50f&&e.y<h*.66f){if(peerLeft){exitGame()}else if(e.x>w*.25f&&e.x<w*.56f){reset(true)}else if(e.x>w*.57f&&e.x<w*.75f){send("EXIT");exitGame()}};return true}
   if(roundOver)return true
   when(e.action){
    MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE->{
