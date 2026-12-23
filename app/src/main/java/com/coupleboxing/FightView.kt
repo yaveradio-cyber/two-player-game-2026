@@ -83,7 +83,7 @@ class FightView(context: Context, private val host: Boolean, private val send: (
   p.color=0xffdce6f7.toInt();p.textSize=h*.021f;p.textAlign=Paint.Align.CENTER;c.drawText("جوی‌استیک: چپ/راست • جلو/عقب",w*.17f,h*.985f,p)
   if(roundOver){
    p.color=0xee050914.toInt();c.drawRoundRect(w*.22f,h*.28f,w*.78f,h*.70f,28f,28f,p)
-   p.color=Color.WHITE;p.textSize=h*.052f;c.drawText(if(peerLeft)"حریف از بازی خارج شد" else if(redHp==0)"پریسا برنده شد!" else "شما برنده شدید!",w/2,h*.39f,p)
+   p.color=Color.WHITE;p.textSize=h*.052f;c.drawText(if(peerLeft)"حریف از بازی خارج شد" else if(redHp==0){if(host)"پریسا برنده شد!" else "شما برنده شدید!"} else {if(host)"شما برنده شدید!" else "شما باختید"},w/2,h*.39f,p)
    p.textSize=h*.03f;c.drawText(if(peerLeft)"برای خروج لمس کنید" else "این راند تمام شد",w/2,h*.47f,p)
    button(c,w*.29f,h*.53f,w*.71f,h*.62f,if(peerLeft)"خروج" else "بازی جدید",0xff247d56.toInt())
   }
